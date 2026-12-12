@@ -1,619 +1,322 @@
 
 <!DOCTYPE html>
-<html lang="fa" dir="rtl">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#09090d">
-<title>RAVEN X | ELITE GAMING</title>
-
+<title>RAVEN X | Elite Gaming</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap');
-
-:root{
- --red:#ff263f;
- --dark:#09090d;
- --panel:#12131a;
- --muted:#a5a7b0;
-}
-
-*{margin:0;padding:0;box-sizing:border-box}
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Rajdhani:wght@400;600;700&display=swap');
+:root{--red:#ff263d;--bg:#08090d;--panel:#131722;--muted:#a0a5b3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:white;font-family:Rajdhani,sans-serif}
 html{scroll-behavior:smooth}
-body{
- background:var(--dark);
- color:white;
- font-family:'Vazirmatn',Tahoma,sans-serif;
- overflow-x:hidden;
-}
-a{text-decoration:none;color:inherit}
-button{font-family:inherit;cursor:pointer}
-
-body:before{
- content:"";
- position:fixed;
- inset:0;
- background:
- radial-gradient(circle at 15% 20%,#64101c55,transparent 35%),
- radial-gradient(circle at 85% 80%,#3b0a1855,transparent 35%);
- pointer-events:none;
- z-index:-1;
-}
-
-header{
- height:75px;
- padding:0 7%;
- display:flex;
- justify-content:space-between;
- align-items:center;
- background:#09090ded;
- border-bottom:1px solid #ffffff15;
- position:sticky;
- top:0;
- z-index:100;
- backdrop-filter:blur(15px);
-}
-
-.logo{
- font-size:27px;
- font-weight:900;
- letter-spacing:2px;
-}
-.logo span{color:var(--red)}
-
-nav{
- display:flex;
- gap:25px;
- font-size:13px;
- color:#c8c8cf;
-}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 80% 10%,#a4002425,transparent 45%),repeating-linear-gradient(0deg,transparent 0 49px,#ffffff05 50px)}
+nav{display:flex;justify-content:space-between;align-items:center;padding:18px 7%;background:#08090df2;border-bottom:1px solid #ff263d55;position:sticky;top:0;z-index:10;backdrop-filter:blur(15px)}
+.logo{font:900 24px Orbitron;color:var(--red);letter-spacing:3px}
+nav a{color:white;text-decoration:none;margin-left:17px;font-weight:bold}
 nav a:hover{color:var(--red)}
-
-.menu{
- display:none;
- background:none;
- color:white;
- border:0;
- font-size:27px;
-}
-
-.hero{
- min-height:680px;
- padding:90px 9%;
- display:flex;
- align-items:center;
- position:relative;
- overflow:hidden;
- background:
- linear-gradient(90deg,#09090d 2%,#09090ddc 48%,#09090d40 100%),
- url("https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=2000&q=85")
- center/cover no-repeat;
-}
-
-.hero:after{
- content:"";
- position:absolute;
- inset:0;
- background:linear-gradient(0deg,#09090d,transparent 35%);
- pointer-events:none;
-}
-
-.hero-content{
- position:relative;
- z-index:2;
- max-width:650px;
- animation:enter 1s ease;
-}
-
-@keyframes enter{
- from{opacity:0;transform:translateY(35px)}
- to{opacity:1;transform:translateY(0)}
-}
-
-.kicker{
- color:var(--red);
- font-size:12px;
- font-weight:900;
- letter-spacing:4px;
-}
-
-.hero h1{
- font-size:clamp(55px,9vw,105px);
- line-height:1.15;
- margin:22px 0;
- font-weight:900;
-}
-.hero h1 span{
- color:var(--red);
- text-shadow:0 0 40px #ff263f88;
-}
-
-.hero p{
- color:#d0d0d7;
- font-size:14px;
- line-height:2.4;
- max-width:480px;
-}
-
-.buttons{
- display:flex;
- flex-wrap:wrap;
- gap:13px;
- margin-top:32px;
-}
-
-.btn{
- padding:14px 25px;
- border-radius:4px;
- font-size:13px;
- font-weight:800;
- transition:.3s;
- display:inline-block;
-}
-.btn-red{
- background:var(--red);
- color:white;
- border:1px solid var(--red);
-}
-.btn-dark{
- background:#ffffff0b;
- color:white;
- border:1px solid #ffffff55;
-}
-.btn:hover{
- transform:translateY(-4px);
- box-shadow:0 10px 30px #ff263f45;
-}
-
-.hero-tag{
- position:absolute;
- bottom:35px;
- left:8%;
- z-index:2;
- font-size:11px;
- color:#ffffff99;
- letter-spacing:3px;
-}
-
-section{padding:85px 9%}
-
-.heading{margin-bottom:35px}
-.heading small{
- color:var(--red);
- font-weight:900;
- letter-spacing:3px;
- font-size:11px;
-}
-.heading h2{
- font-size:32px;
- margin-top:10px;
-}
-.heading p{
- color:var(--muted);
- font-size:13px;
- margin-top:8px;
-}
-
-.stats{
- display:grid;
- grid-template-columns:repeat(4,1fr);
- gap:15px;
-}
-.stat{
- background:linear-gradient(145deg,#191b24,#0e0f15);
- border:1px solid #ffffff15;
- border-radius:8px;
- padding:25px 10px;
- text-align:center;
- transition:.3s;
-}
-.stat:hover{
- border-color:var(--red);
- transform:translateY(-6px);
-}
-.stat strong{
- display:block;
- color:var(--red);
- font-size:30px;
-}
-.stat span{
- color:var(--muted);
- font-size:12px;
-}
-
-.modes{
- display:grid;
- grid-template-columns:repeat(3,1fr);
- gap:20px;
-}
-.mode{
- height:300px;
- border:1px solid #ffffff22;
- border-radius:9px;
- overflow:hidden;
- position:relative;
- display:flex;
- align-items:flex-end;
- background-position:center;
- background-size:cover;
- transition:.35s;
-}
-.mode:nth-child(1){
- background-image:linear-gradient(0deg,#09090d,transparent 80%),url("https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=900&q=85");
-}
-.mode:nth-child(2){
- background-image:linear-gradient(0deg,#09090d,transparent 80%),url("https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=900&q=85");
-}
-.mode:nth-child(3){
- background-image:linear-gradient(0deg,#09090d,transparent 80%),url("https://images.unsplash.com/photo-1593305841991-05c297ba4575?auto=format&fit=crop&w=900&q=85");
-}
-.mode:hover{
- transform:translateY(-8px);
- border-color:var(--red);
-}
-.mode-info{padding:22px}
-.mode-info small{
- color:var(--red);
- font-size:11px;
- font-weight:800;
-}
-.mode-info h3{font-size:23px;margin:7px 0}
-.mode-info p{color:#c3c4cc;font-size:12px}
-
-.profile{
- display:grid;
- grid-template-columns:1fr 1fr;
- gap:30px;
- align-items:center;
- background:linear-gradient(120deg,#291018,#11131a);
- border:1px solid #ffffff15;
- border-radius:12px;
- padding:35px;
-}
-.profile h2{font-size:30px;margin-bottom:12px}
-.profile p{
- color:var(--muted);
- font-size:13px;
- line-height:2.4;
-}
-.profile-card{
- background:#090a0f;
- border:1px solid #ff263f66;
- padding:30px;
- border-radius:10px;
- text-align:center;
- box-shadow:0 0 45px #ff263f15;
-}
-.avatar{
- width:100px;
- height:100px;
- border:2px solid var(--red);
- border-radius:50%;
- background:#291018;
- display:grid;
- place-items:center;
- margin:0 auto 15px;
- color:var(--red);
- font-size:50px;
- box-shadow:0 0 30px #ff263f55;
-}
-.profile-card h3{
- font-size:24px;
- letter-spacing:3px;
-}
-.profile-card small{color:var(--red)}
-.profile-stats{
- display:flex;
- justify-content:center;
- gap:35px;
- margin-top:25px;
-}
-.profile-stats strong{display:block;font-size:20px}
-.profile-stats span{color:var(--muted);font-size:10px}
-
-.loadouts{
- display:grid;
- grid-template-columns:repeat(3,1fr);
- gap:18px;
-}
-.loadout{
- background:var(--panel);
- border:1px solid #ffffff15;
- border-radius:8px;
- padding:25px;
- transition:.3s;
-}
-.loadout:hover{
- border-color:var(--red);
- transform:translateY(-5px);
-}
-.loadout .icon{
- color:var(--red);
- font-size:35px;
- margin-bottom:15px;
-}
-.loadout h3{font-size:17px;margin-bottom:10px}
-.loadout p{
- color:var(--muted);
- font-size:12px;
- line-height:2.2;
-}
-
-.tips{display:grid;gap:14px}
-.tip{
- display:flex;
- align-items:center;
- gap:16px;
- background:var(--panel);
- border:1px solid #ffffff14;
- padding:18px;
- border-radius:8px;
-}
-.tip b{font-size:25px;color:var(--red)}
-.tip p{font-size:13px;color:#c5c6ce;line-height:2}
-
-.contact{
- text-align:center;
- padding:55px 20px;
- border:1px solid #ff263f44;
- border-radius:12px;
- background:linear-gradient(120deg,#390e1b,#11131a);
-}
-.contact h2{font-size:32px;margin-bottom:12px}
-.contact p{
- color:var(--muted);
- font-size:13px;
- margin-bottom:25px;
-}
-
-footer{
- padding:30px 8%;
- border-top:1px solid #ffffff15;
- display:flex;
- justify-content:space-between;
- flex-wrap:wrap;
- gap:15px;
- color:#777d89;
- font-size:11px;
-}
-footer strong{color:var(--red)}
-
-.reveal{
- opacity:0;
- transform:translateY(25px);
- transition:.8s;
-}
-.reveal.show{
- opacity:1;
- transform:translateY(0);
-}
-
-@media(max-width:850px){
- .modes,.loadouts{grid-template-columns:repeat(2,1fr)}
-}
-@media(max-width:600px){
- header{padding:0 5%}
- .menu{display:block}
- nav{
-  display:none;
-  position:absolute;
-  top:75px;
-  right:0;
-  width:100%;
-  padding:25px;
-  background:#10121a;
-  flex-direction:column;
-  gap:20px;
- }
- nav.open{display:flex}
- .hero{
-  min-height:600px;
-  padding:65px 7%;
-  background-position:60% center;
- }
- section{padding:65px 7%}
+.hero{min-height:480px;display:flex;align-items:center;padding:70px 9%;background:linear-gradient(90deg,#08090df5 10%,#08090d9c 65%,#08090d55),url('https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1800&q=85') center/cover}
+.hero-content{max-width:650px}
+.tag{color:var(--red);letter-spacing:5px;font-weight:bold}
+h1{font:900 clamp(42px,8vw,82px)/1.05 Orbitron;margin:18px 0}
+h1 span,.red{color:var(--red)}
+.hero p{font-size:21px;color:#c5c6ce}
+.btn{display:inline-block;background:var(--red);color:white;padding:12px 23px;border:0;text-decoration:none;font:700 17px Rajdhani;cursor:pointer;transition:.2s}
+.btn:hover{background:#ff5265;transform:translateY(-2px)}
+section{padding:60px 8%}
+.title{font:800 29px Orbitron;margin-bottom:8px}
+.sub{color:var(--muted);font-size:18px;margin-bottom:25px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:0 8%;margin-top:-28px;position:relative}
+.stat,.card,.tool{background:linear-gradient(145deg,#191e2a,#0d1017);border:1px solid #ffffff15;padding:22px;border-radius:7px}
+.stat{text-align:center}
+.stat strong{font:800 27px Orbitron;color:var(--red)}
+.stat div{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+.tool{min-height:240px}
+.tool h3,.card h3{font:700 21px Orbitron;color:var(--red)}
+.tool p,.card p{color:#aeb2c0;font-size:17px}
+.tool-icon{font-size:34px}
+.result{background:#080a10;border:1px solid #ff263d55;padding:13px;margin:14px 0;border-radius:5px;min-height:45px;font-size:18px}
+.arena{height:230px;background:#07090e;border:1px solid #ff263d66;position:relative;overflow:hidden;margin-top:15px;cursor:crosshair;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:25px 25px}
+.target{position:absolute;width:35px;height:35px;border-radius:50%;background:var(--red);border:5px solid white;box-shadow:0 0 18px var(--red);cursor:pointer}
+.profile{display:grid;grid-template-columns:130px 1fr;gap:25px;align-items:center}
+.avatar{width:120px;height:120px;border:2px solid var(--red);border-radius:50%;display:grid;place-items:center;font-size:58px;background:#1a1017;box-shadow:0 0 25px #ff263d44}
+input{background:#080a10;border:1px solid #ff263d77;padding:12px;color:white;font:18px Rajdhani;width:100%;margin:7px 0}
+.progress{height:12px;background:#292d38;border-radius:10px;overflow:hidden;margin:12px 0}
+.progress div{height:100%;background:var(--red);width:0%;transition:.3s}
+table{width:100%;border-collapse:collapse;background:#10131c}
+th,td{text-align:left;padding:13px;border-bottom:1px solid #ffffff15}
+th{color:var(--red);font-family:Orbitron;font-size:12px}
+.crate{text-align:center;font-size:65px;margin:12px}
+footer{text-align:center;padding:35px;color:#777;border-top:1px solid #ffffff15}
+@media(max-width:700px){
+ nav{padding:14px 4%}nav a{margin-left:8px;font-size:13px}
+ .hero{padding:55px 7%;min-height:400px}
  .stats{grid-template-columns:repeat(2,1fr)}
- .modes,.loadouts{grid-template-columns:1fr}
- .profile{grid-template-columns:1fr;padding:22px}
- .hero-tag{left:7%}
- footer{flex-direction:column;text-align:center}
+ .grid{grid-template-columns:1fr}
+ section{padding:45px 6%}
+ .profile{grid-template-columns:1fr}
 }
 </style>
 </head>
-
 <body>
 
-<header>
- <a href="#home" class="logo">RAVEN <span>X.</span></a>
+<nav>
+ <div class="logo">RAVEN X</div>
+ <div>
+  <a href="#arena">ARENA</a>
+  <a href="#profile">PROFILE</a>
+  <a href="#rank">RANK</a>
+ </div>
+</nav>
 
- <nav id="nav">
-  <a href="#home">خانه</a>
-  <a href="#stats">آمار</a>
-  <a href="#modes">مودهای بازی</a>
-  <a href="#profile">پروفایل</a>
-  <a href="#loadouts">لوداوت</a>
-  <a href="#tips">ترفندها</a>
- </nav>
-
- <button class="menu" onclick="toggleMenu()">☰</button>
+<header class="hero">
+ <div class="hero-content">
+  <div class="tag">CALL OF DUTY MOBILE • GAMING ZONE</div>
+  <h1>ENTER THE<br><span>BATTLE</span></h1>
+  <p>Train your skills. Test your reflexes. Build your ultimate loadout. Welcome to RAVEN X.</p>
+  <a class="btn" href="#arena">ENTER ARENA ↗</a>
+ </div>
 </header>
 
-<main>
-
-<div class="hero" id="home">
- <div class="hero-content">
-  <div class="kicker">CALL OF DUTY MOBILE • ELITE GAMING</div>
-  <h1>WELCOME TO<br><span>RAVEN X</span></h1>
-  <p>
-   به قلمرو رقابت خوش آمدی.
-   اینجا دنیای اختصاصی کالاف دیوتی موبایل است؛
-   جایی برای معرفی پلیرها، مودها، لوداوت‌ها و
-   تجربه حرفه‌ای بازی.
-  </p>
-  <div class="buttons">
-   <a class="btn btn-red" href="#modes">EXPLORE THE GAME</a>
-   <a class="btn btn-dark" href="#profile">PLAYER PROFILE</a>
-  </div>
- </div>
- <div class="hero-tag">NO FEAR. NO LIMITS. JUST GAMING.</div>
+<div class="stats">
+ <div class="stat"><strong id="statLevel">1</strong><div>PLAYER LEVEL</div></div>
+ <div class="stat"><strong id="statXP">0</strong><div>TOTAL XP</div></div>
+ <div class="stat"><strong id="statScore">0</strong><div>TOTAL SCORE</div></div>
+ <div class="stat"><strong id="statGames">0</strong><div>CHALLENGES</div></div>
 </div>
 
-<section id="stats" class="reveal">
- <div class="heading">
-  <small>PLAYER ZONE</small>
-  <h2>دنیای رقابت</h2>
-  <p>بخش‌های اصلی دنیای کالاف دیوتی موبایل</p>
- </div>
- <div class="stats">
-  <div class="stat"><strong>MP</strong><span>مولتی‌پلیر</span></div>
-  <div class="stat"><strong>BR</strong><span>بتل رویال</span></div>
-  <div class="stat"><strong>RANK</strong><span>رقابت رنک</span></div>
-  <div class="stat"><strong>CODM</strong><span>دنیای کالاف</span></div>
- </div>
-</section>
-
-<section id="modes" class="reveal">
- <div class="heading">
-  <small>GAME MODES</small>
-  <h2>مودهای بازی</h2>
-  <p>هر سبک بازی، یک میدان متفاوت.</p>
- </div>
- <div class="modes">
-  <div class="mode">
-   <div class="mode-info">
-    <small>01 / MULTIPLAYER</small>
-    <h3>Multiplayer</h3>
-    <p>سرعت، دقت و همکاری تیمی.</p>
-   </div>
-  </div>
-  <div class="mode">
-   <div class="mode-info">
-    <small>02 / BATTLE ROYALE</small>
-    <h3>Battle Royale</h3>
-    <p>ماجراجویی در میدان نبرد.</p>
-   </div>
-  </div>
-  <div class="mode">
-   <div class="mode-info">
-    <small>03 / RANKED</small>
-    <h3>Ranked Match</h3>
-    <p>برای رسیدن به رتبه‌های بالاتر.</p>
-   </div>
-  </div>
- </div>
-</section>
-
-<section id="profile" class="reveal">
- <div class="profile">
+<section id="profile">
+ <div class="title">PLAYER <span class="red">PROFILE</span></div>
+ <div class="sub">Your identity. Your progress.</div>
+ <div class="card profile">
+  <div class="avatar">🦅</div>
   <div>
-   <div class="heading">
-    <small>ELITE PLAYER</small>
-    <h2>پروفایل گیمر</h2>
+   <div class="red">ELITE PLAYER</div>
+   <h2 id="profileName" style="font-family:Orbitron">RAVEN PLAYER</h2>
+   <input id="nameInput" maxlength="20" placeholder="Enter your player name">
+   <button class="btn" onclick="saveName()">SAVE NAME</button>
+   <p>LEVEL <b id="level">1</b> • <b id="xp">0</b> XP</p>
+   <div class="progress"><div id="xpBar"></div></div>
+   <p id="xpInfo">0 / 100 XP to next level</p>
+  </div>
+ </div>
+</section>
+
+<section id="arena">
+ <div class="title">THE <span class="red">ARENA</span></div>
+ <div class="sub">Complete challenges to earn XP and score.</div>
+ <div class="grid">
+
+  <div class="tool">
+   <div class="tool-icon">🎯</div>
+   <h3>AIM CHALLENGE</h3>
+   <p>Hit as many targets as possible in 20 seconds.</p>
+   <div class="result" id="aimResult">Score: 0 | Time: 20</div>
+   <button class="btn" onclick="startAim()">START CHALLENGE</button>
+   <div class="arena" id="aimArena">
+    <div style="text-align:center;padding:85px 10px;color:#777" id="aimHint">Press START to begin</div>
    </div>
-   <p>
-    این بخش برای معرفی بازیکن و نمایش هویت گیمینگ ساخته شده.
-    در نسخه بعدی می‌توانیم نام پلیر، آواتار،
-    رتبه و آمار واقعی بازی را به آن اضافه کنیم.
-   </p>
   </div>
-  <div class="profile-card">
-   <div class="avatar">X</div>
-   <h3>RAVEN X</h3>
-   <small>ELITE GAMER</small>
-   <div class="profile-stats">
-    <div><strong>MP</strong><span>MODE</span></div>
-    <div><strong>BR</strong><span>MODE</span></div>
-    <div><strong>CODM</strong><span>GAME</span></div>
+
+  <div class="tool">
+   <div class="tool-icon">⚡</div>
+   <h3>REACTION TEST</h3>
+   <p>Wait for green. Click as quickly as you can.</p>
+   <div class="result" id="reactionResult">Your reaction: --</div>
+   <button class="btn" id="reactionBtn" onclick="reactionStart()">START TEST</button>
+   <div id="reactionBox" style="margin-top:15px;padding:35px;text-align:center;background:#171b26;border:1px solid #ffffff22;border-radius:6px;cursor:pointer">
+    WAIT FOR THE SIGNAL
    </div>
   </div>
+
+  <div class="tool">
+   <div class="tool-icon">🎲</div>
+   <h3>RANDOM LOADOUT</h3>
+   <p>Generate a random CODM-style class setup.</p>
+   <div class="result" id="loadoutResult">Your next loadout is waiting...</div>
+   <button class="btn" onclick="randomLoadout()">GENERATE LOADOUT</button>
+  </div>
+
+  <div class="tool">
+   <div class="tool-icon">🎁</div>
+   <h3>MYSTERY CRATE</h3>
+   <p>Open a virtual crate and discover a random reward.</p>
+   <div class="crate" id="crateIcon">📦</div>
+   <div class="result" id="crateResult">Crate is locked.</div>
+   <button class="btn" onclick="openCrate()">OPEN CRATE</button>
+  </div>
+
  </div>
 </section>
 
-<section id="loadouts" class="reveal">
- <div class="heading">
-  <small>GAMING EQUIPMENT</small>
-  <h2>بخش لوداوت</h2>
-  <p>محلی برای معرفی سلاح‌ها و تجهیزات بازی.</p>
- </div>
- <div class="loadouts">
-  <div class="loadout">
-   <div class="icon">✦</div>
-   <h3>Assault Rifles</h3>
-   <p>معرفی تفنگ‌های تهاجمی و تنظیمات پیشنهادی آن‌ها.</p>
-  </div>
-  <div class="loadout">
-   <div class="icon">◈</div>
-   <h3>Sniper Rifles</h3>
-   <p>بررسی تفنگ‌های تک‌تیرانداز و سبک بازی آن‌ها.</p>
-  </div>
-  <div class="loadout">
-   <div class="icon">⬡</div>
-   <h3>SMG Collection</h3>
-   <p>معرفی سلاح‌های سبک و تجهیزات مربوط به آن‌ها.</p>
-  </div>
+<section id="rank">
+ <div class="title">GLOBAL <span class="red">LEADERBOARD</span></div>
+ <div class="sub">Local leaderboard on this device.</div>
+ <div class="card">
+  <table>
+   <thead><tr><th>RANK</th><th>PLAYER</th><th>LEVEL</th><th>SCORE</th></tr></thead>
+   <tbody id="leaderboard"></tbody>
+  </table>
+  <p style="color:#888">Your saved player profile appears here. Other players can be added on this device.</p>
  </div>
 </section>
 
-<section id="tips" class="reveal">
- <div class="heading">
-  <small>PLAYER KNOWLEDGE</small>
-  <h2>نکات و ترفندها</h2>
-  <p>چند نکته برای بهتر شدن تجربه بازی.</p>
- </div>
- <div class="tips">
-  <div class="tip">
-   <b>01</b>
-   <p>حساسیت بازی را با سبک کنترل و راحتی خودت تنظیم کن.</p>
-  </div>
-  <div class="tip">
-   <b>02</b>
-   <p>نقشه‌ها را بشناس و برای هر موقعیت برنامه داشته باش.</p>
-  </div>
-  <div class="tip">
-   <b>03</b>
-   <p>ارتباط تیمی و هماهنگی در مسابقات اهمیت زیادی دارد.</p>
-  </div>
+<section>
+ <div class="title">GAMING <span class="red">ZONE</span></div>
+ <div class="grid">
+  <div class="card"><div class="tool-icon">🔥</div><h3>RANKED MODE</h3><p>Push your rank. Improve your game. Become legendary.</p></div>
+  <div class="card"><div class="tool-icon">🪂</div><h3>BATTLE ROYALE</h3><p>Explore the map and build your winning strategy.</p></div>
  </div>
 </section>
-
-<section class="reveal">
- <div class="contact">
-  <h2>WELCOME TO RAVEN X</h2>
-  <p>این فقط شروع دنیای گیمینگ ماست.</p>
-  <a href="#home" class="btn btn-red">BACK TO TOP ↑</a>
- </div>
-</section>
-
-</main>
 
 <footer>
- <div><strong>RAVEN X.</strong> | ELITE GAMING</div>
- <div>MADE WITH PASSION FOR CODM</div>
- <div>© 2026 RAVEN X</div>
+ <div class="logo">RAVEN X</div>
+ <p>BUILT FOR GAMERS • POWERED BY SKILL</p>
+ <p>© 2026 RAVEN X GAMING</p>
 </footer>
 
 <script>
-function toggleMenu(){
- document.getElementById("nav").classList.toggle("open");
+const defaults={name:"RAVEN PLAYER",score:0,xp:0,games:0};
+let player={...defaults,...JSON.parse(localStorage.getItem("ravenPlayer")||"{}")};
+
+function save(){
+ localStorage.setItem("ravenPlayer",JSON.stringify(player));
+ updateProfile();
+}
+function level(){return Math.floor(player.xp/100)+1}
+function updateProfile(){
+ document.getElementById("profileName").textContent=player.name;
+ document.getElementById("level").textContent=level();
+ document.getElementById("xp").textContent=player.xp;
+ document.getElementById("statLevel").textContent=level();
+ document.getElementById("statXP").textContent=player.xp;
+ document.getElementById("statScore").textContent=player.score;
+ document.getElementById("statGames").textContent=player.games;
+ const current=player.xp%100;
+ document.getElementById("xpBar").style.width=current+"%";
+ document.getElementById("xpInfo").textContent=current+" / 100 XP to next level";
+ renderBoard();
+}
+function saveName(){
+ const value=document.getElementById("nameInput").value.trim();
+ if(!value)return alert("Enter a player name first!");
+ player.name=value;
+ save();
+ document.getElementById("nameInput").value="";
+}
+function reward(points,xp){
+ player.score+=points;
+ player.xp+=xp;
+ player.games++;
+ save();
+}
+function renderBoard(){
+ const rows=[{...player}];
+ const stored=JSON.parse(localStorage.getItem("ravenGuests")||"[]");
+ const all=[...rows,...stored].sort((a,b)=>b.score-a.score).slice(0,10);
+ document.getElementById("leaderboard").innerHTML=all.map((p,i)=>
+ `<tr><td>#${i+1}</td><td>${escapeText(p.name)}</td><td>${Math.floor(p.xp/100)+1}</td><td>${p.score}</td></tr>`
+ ).join("");
+}
+function escapeText(s){
+ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
 
-document.querySelectorAll("#nav a").forEach(link=>{
- link.addEventListener("click",()=>{
-  document.getElementById("nav").classList.remove("open");
- });
-});
-
-const observer=new IntersectionObserver(entries=>{
- entries.forEach(entry=>{
-  if(entry.isIntersecting){
-   entry.target.classList.add("show");
+let aimScore=0,aimTime=20,aimTimer=null,aimActive=false;
+function startAim(){
+ clearInterval(aimTimer);
+ aimScore=0;aimTime=20;aimActive=true;
+ document.getElementById("aimHint").style.display="none";
+ document.getElementById("aimResult").textContent="Score: 0 | Time: 20";
+ spawnTarget();
+ aimTimer=setInterval(()=>{
+  aimTime--;
+  document.getElementById("aimResult").textContent="Score: "+aimScore+" | Time: "+aimTime;
+  if(aimTime<=0){
+   clearInterval(aimTimer);aimActive=false;
+   document.getElementById("aimArena").innerHTML='<div style="text-align:center;padding:80px 10px">TIME UP! Final score: '+aimScore+'</div>';
+   const points=aimScore*10;
+   reward(points,aimScore*5);
+   document.getElementById("aimResult").textContent="Finished! +"+points+" points and +"+(aimScore*5)+" XP";
   }
- });
-},{threshold:.12});
+ },1000);
+}
+function spawnTarget(){
+ if(!aimActive)return;
+ const arena=document.getElementById("aimArena");
+ arena.innerHTML="";
+ const target=document.createElement("button");
+ target.className="target";
+ target.style.left=Math.random()*(arena.clientWidth-40)+"px";
+ target.style.top=Math.random()*(arena.clientHeight-40)+"px";
+ target.onclick=e=>{
+  e.stopPropagation();
+  if(!aimActive)return;
+  aimScore++;
+  document.getElementById("aimResult").textContent="Score: "+aimScore+" | Time: "+aimTime;
+  spawnTarget();
+ };
+ arena.appendChild(target);
+}
 
-document.querySelectorAll(".reveal").forEach(el=>{
- observer.observe(el);
-});
+let reactionTimeout=null,reactionReady=false,reactionStartTime=0;
+function reactionStart(){
+ clearTimeout(reactionTimeout);
+ reactionReady=false;
+ const box=document.getElementById("reactionBox");
+ box.style.background="#a51c2b";
+ box.textContent="WAIT FOR GREEN...";
+ document.getElementById("reactionBtn").textContent="WAIT...";
+ reactionTimeout=setTimeout(()=>{
+  reactionReady=true;
+  reactionStartTime=Date.now();
+  box.style.background="#168a48";
+  box.textContent="CLICK NOW!";
+ },1500+Math.random()*3500);
+}
+document.getElementById("reactionBox").onclick=()=>{
+ const box=document.getElementById("reactionBox");
+ if(!reactionReady){
+  clearTimeout(reactionTimeout);
+  box.style.background="#a51c2b";
+  box.textContent="TOO EARLY! TRY AGAIN";
+  document.getElementById("reactionBtn").textContent="TRY AGAIN";
+  return;
+ }
+ const ms=Date.now()-reactionStartTime;
+ reactionReady=false;
+ box.style.background="#171b26";
+ box.textContent="TEST COMPLETE";
+ document.getElementById("reactionResult").textContent="Your reaction: "+ms+" ms";
+ const points=Math.max(10,Math.round(1000/ms*100));
+ reward(points,Math.max(5,Math.round(points/10)));
+ document.getElementById("reactionBtn").textContent="TEST AGAIN";
+};
+
+function randomLoadout(){
+ const guns=["M4","AK117","Kilo 141","DR-H","DL Q33","QQ9","Grau 5.56","PP19 Bizon"];
+ const perks=["Agile","Lightweight","Toughness","Dead Silence","Quick Fix"];
+ const skills=["Kinetic Armor","Transform Shield","Purifier","Sparrow"];
+ const pick=a=>a[Math.floor(Math.random()*a.length)];
+ document.getElementById("loadoutResult").innerHTML=
+ "<b>PRIMARY:</b> "+pick(guns)+"<br><b>PERK:</b> "+pick(perks)+"<br><b>OPERATOR:</b> "+pick(skills);
+}
+function openCrate(){
+ const rewards=["🔥 Rare Skin","💎 Epic Camo","⚡ Neon Calling Card","👑 Legendary Style","🦅 Raven Emblem","🎖️ Elite Badge"];
+ const crate=document.getElementById("crateIcon");
+ const result=document.getElementById("crateResult");
+ crate.textContent="✨";
+ result.textContent="OPENING...";
+ setTimeout(()=>{
+  const item=rewards[Math.floor(Math.random()*rewards.length)];
+  crate.textContent="🎁";
+  result.textContent="YOU GOT: "+item;
+  reward(50,20);
+ },700);
+}
+updateProfile();
 </script>
-
 </body>
 </html>
