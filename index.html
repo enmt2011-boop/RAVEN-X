@@ -3,246 +3,390 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>RAVEN X</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;overflow:hidden;background:#030610;color:#eafaff;font-family:Arial,sans-serif;touch-action:none}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030711;color:white;font-family:Arial,sans-serif;touch-action:none}
 canvas{display:block}
+#game{position:fixed;inset:0}
 #hud{position:fixed;inset:0;pointer-events:none}
-#center{
-pointer-events:auto;
-}
-.top{display:flex;justify-content:space-between;padding:18px;direction:ltr}
-.logo{font-size:25px;font-weight:900;letter-spacing:5px;color:#00eaff;text-shadow:0 0 15px #00eaff}
-.panel{background:#071526bb;border:1px solid #00cfff66;padding:10px 15px;border-radius:10px}
-#score{font-size:20px;color:#00f5ff}
-#health{width:125px;height:7px;background:#283344;margin-top:8px;border-radius:8px;overflow:hidden}
-#health div{height:100%;width:100%;background:#00eaff}
-#center{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(circle,#10253b99,#020611ee)}
-.menu{text-align:center;width:min(90%,420px);padding:30px;background:#071321eF;border:1px solid #00d9ff88;border-radius:20px;box-shadow:0 0 55px #00cfff22}
-.menu h1{font-size:48px;letter-spacing:7px;color:#00eaff;margin:5px;text-shadow:0 0 25px #00cfff}
-.menu p{color:#8baec1;line-height:2}
-button{border:0;background:#00d9ee;color:#00121b;padding:15px 35px;font-weight:bold;font-size:17px;border-radius:8px}
-#controls{position:absolute;bottom:25px;left:0;right:0;display:none;justify-content:space-between;align-items:end;padding:0 25px}
-#stick{width:120px;height:120px;border:2px solid #00dfff77;border-radius:50%;background:#00bfff16;position:relative;pointer-events:auto}
-#knob{position:absolute;width:46px;height:46px;border-radius:50%;background:#00dfffaa;left:35px;top:35px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:17px;direction:ltr}
+.logo{font-size:25px;font-weight:900;letter-spacing:5px;color:#00eaff;text-shadow:0 0 15px #00dfff}
+.stats{background:#071526dd;border:1px solid #00cfff66;padding:10px 15px;border-radius:10px;font-size:13px}
+#score{font-size:19px;color:#00f5ff}
+#health{width:120px;height:5px;background:#253449;margin-top:8px;border-radius:5px;overflow:hidden}
+#healthbar{height:100%;width:100%;background:#00eaff}
+#menu{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(circle,#11283c99,#020611ed);z-index:5;pointer-events:auto}
+.box{width:min(90%,420px);text-align:center;padding:30px 20px;background:#071321f2;border:1px solid #00dfff77;border-radius:20px;box-shadow:0 0 45px #00cfff25}
+.box h1{font-size:48px;letter-spacing:7px;color:#00eaff;text-shadow:0 0 25px #00cfff;margin:5px}
+.box p{color:#9bb8c9;line-height:2;font-size:13px}
+button{cursor:pointer;touch-action:manipulation}
+#start{pointer-events:auto;position:relative;z-index:10;background:#00d9ee;color:#00121b;border:0;border-radius:9px;padding:16px 38px;font-size:18px;font-weight:900}
+#message{font-size:12px;color:#ffb5c8;min-height:20px;margin-top:12px}
+#controls{position:fixed;bottom:22px;left:0;right:0;display:none;justify-content:space-between;align-items:end;padding:0 22px;pointer-events:none}
+#stick{width:116px;height:116px;border:2px solid #00dfff88;border-radius:50%;background:#00bfff19;position:relative;pointer-events:auto;touch-action:none}
+#knob{position:absolute;width:44px;height:44px;border-radius:50%;background:#00dfffbb;left:34px;top:34px}
 .actions{display:flex;gap:12px;pointer-events:auto}
-.actions button{width:65px;height:65px;padding:0;border-radius:50%;background:#062c43dd;color:#00eaff;border:1px solid #00eaff}
-#hint{position:absolute;bottom:12px;width:100%;text-align:center;color:#8ab9cc;font-size:11px}
+.actions button{width:62px;height:62px;border-radius:50%;background:#062c43e8;color:#00eaff;border:1px solid #00eaff;font-size:21px}
+#hint{position:fixed;bottom:5px;width:100%;text-align:center;color:#8ab9cc;font-size:10px;pointer-events:none}
+#loading{position:fixed;inset:0;display:none;place-items:center;background:#030711ee;z-index:8;color:#00eaff;text-align:center}
 </style>
 </head>
 <body>
+
+<div id="game"></div>
+
 <div id="hud">
  <div class="top">
   <div class="logo">RAVEN X</div>
-  <div class="panel">
+  <div class="stats">
    <div id="score">SCORE 0000</div>
-   <div id="health"><div></div></div>
+   <div id="health"><div id="healthbar"></div></div>
   </div>
  </div>
- <div id="center">
-  <div class="menu">
-   <h1>RAVEN X</h1>
-   <p>CYBER ARENA<br>THIRD PERSON EXPERIENCE<br>NEON DISTRICT // 2099</p>
-   <button id="start">ENTER ARENA</button>
-   <p style="font-size:11px">MOBILE OPTIMIZED • 3D ENGINE</p>
-  </div>
- </div>
- <div id="controls">
-  <div id="stick"><div id="knob"></div></div>
-  <div class="actions">
-   <button id="jump">↑</button>
-   <button id="dash">»</button>
-  </div>
- </div>
- <div id="hint">RAVEN X // NEON DISTRICT</div>
 </div>
 
-<script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+<div id="menu">
+ <div class="box">
+  <h1>RAVEN X</h1>
+  <p>NEON DISTRICT // 2099<br>THIRD PERSON EXPERIENCE<br>CYBER ARENA</p>
+  <button id="start">ENTER ARENA</button>
+  <div id="message"></div>
+ </div>
+</div>
 
-const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x030711);
-scene.fog=new THREE.FogExp2(0x030711,0.012);
+<div id="loading">LOADING RAVEN X...</div>
 
-const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);
-const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
-renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-document.body.appendChild(renderer.domElement);
+<div id="controls">
+ <div id="stick"><div id="knob"></div></div>
+ <div class="actions">
+  <button id="jump">↑</button>
+  <button id="dash">»</button>
+ </div>
+</div>
+<div id="hint">RAVEN X // NEON DISTRICT</div>
 
-scene.add(new THREE.HemisphereLight(0x7acfff,0x101020,2));
-const light=new THREE.DirectionalLight(0x8beaff,2);
-light.position.set(30,60,20);
-scene.add(light);
+<script>
+const startButton=document.getElementById("start");
+const menu=document.getElementById("menu");
+const message=document.getElementById("message");
+const loading=document.getElementById("loading");
 
-const cyan=new THREE.MeshStandardMaterial({color:0x00cfff,emissive:0x003c55,metalness:.7,roughness:.3});
-const dark=new THREE.MeshStandardMaterial({color:0x101827,metalness:.8,roughness:.25});
-const pink=new THREE.MeshStandardMaterial({color:0xff147b,emissive:0x8c003f});
-const floor=new THREE.Mesh(new THREE.PlaneGeometry(260,260),new THREE.MeshStandardMaterial({color:0x080e1a,metalness:.5,roughness:.8}));
-floor.rotation.x=-Math.PI/2;
-floor.position.y=-.08;
-scene.add(floor);
+let gameStarted=false;
+let engineReady=false;
+let startRequested=false;
 
-const grid=new THREE.GridHelper(260,100,0x00aacc,0x163047);
-grid.position.y=0;
-scene.add(grid);
+startButton.addEventListener("click",()=>{
+ if(gameStarted)return;
+ startRequested=true;
+ startButton.disabled=true;
+ startButton.textContent="LOADING...";
+ message.textContent="در حال بارگذاری محیط سه‌بعدی...";
+ if(engineReady) startGame();
+});
 
-function box(x,y,z,sx,sy,sz,mat){
- const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat);
- m.position.set(x,y,z);
- scene.add(m);
- return m;
+function loadEngine(){
+ const script=document.createElement("script");
+ script.src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js";
+ script.onload=()=>{
+  if(!window.THREE){
+   message.textContent="موتور سه‌بعدی بارگذاری نشد.";
+   return;
+  }
+  engineReady=true;
+  if(startRequested)startGame();
+ };
+ script.onerror=()=>{
+  startButton.disabled=false;
+  startButton.textContent="TRY AGAIN";
+  message.textContent="اتصال اینترنت یا بارگذاری موتور سه‌بعدی مشکل دارد.";
+ };
+ document.head.appendChild(script);
 }
 
-// Neon city
-for(let i=0;i<75;i++){
- const x=(Math.random()-.5)*210;
- const z=(Math.random()-.5)*210;
- const h=7+Math.random()*30;
- const w=4+Math.random()*9;
- box(x,h/2,z,w,h,w,dark);
- box(x,h*.7,z,w+.1,.16,w+.1,i%3?cyan:pink);
- for(let y=2;y<h-2;y+=3){
-  box(x-w*.25,y,z+w/2+.06,.35,.8,.08,cyan);
-  box(x+w*.25,y,z+w/2+.06,.35,.8,.08,pink);
+let scene,camera,renderer,player;
+let score=0,vy=0,grounded=true;
+let inputX=0,inputY=0;
+let cores=[];
+let clock;
+let moving=false;
+
+function startGame(){
+ if(gameStarted)return;
+ if(!engineReady)return;
+
+ try{
+  initGame();
+  gameStarted=true;
+  menu.style.display="none";
+  document.getElementById("controls").style.display="flex";
+  animate();
+ }catch(e){
+  startButton.disabled=false;
+  startButton.textContent="TRY AGAIN";
+  message.textContent="خطای اجرای بازی: "+e.message;
  }
 }
 
-// Arena structures
-for(let i=0;i<12;i++){
- const a=i*Math.PI/6;
- const x=Math.cos(a)*25,z=Math.sin(a)*25;
- box(x,2,z,4,4,4,dark);
- box(x,4.1,z,4.2,.15,4.2,cyan);
-}
+function initGame(){
+ const THREE=window.THREE;
 
-// Player
-const player=new THREE.Group();
-scene.add(player);
-const torso=box(0,1.35,0,1,1.25,.55,dark);
-torso.position.set(0,1.35,0);
-player.add(torso);
-const chest=box(0,1.4,-.3,.65,.25,.08,cyan);
-player.add(chest);
-const head=new THREE.Mesh(new THREE.SphereGeometry(.35,16,12),dark);
-head.position.y=2.25;
-player.add(head);
-const visor=box(0,2.28,-.33,.48,.13,.06,pink);
-player.add(visor);
-const limbs=[];
-for(const x of [-.3,.3]){
- const leg=box(x,.55,0,.3,1,.35,dark);
- player.add(leg); limbs.push(leg);
- const arm=box(x*2,1.35,0,.25,.9,.28,cyan);
- player.add(arm); limbs.push(arm);
-}
+ scene=new THREE.Scene();
+ scene.background=new THREE.Color(0x030711);
+ scene.fog=new THREE.FogExp2(0x030711,.009);
 
-// Collectible energy cores
-const cores=[];
-for(let i=0;i<24;i++){
- const core=new THREE.Mesh(new THREE.IcosahedronGeometry(.65,1),cyan);
- core.position.set((Math.random()-.5)*85,.9,(Math.random()-.5)*85);
- scene.add(core);
- cores.push(core);
-}
-const particles=[];
-for(let i=0;i<100;i++){
- const p=new THREE.Mesh(new THREE.SphereGeometry(.07,6,6),i%2?cyan:pink);
- p.position.set((Math.random()-.5)*130,Math.random()*25,(Math.random()-.5)*130);
- scene.add(p);
- particles.push(p);
-}
+ camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,400);
 
-let active=false,score=0,vy=0,grounded=true;
-let inputX=0,inputY=0;
-const clock=new THREE.Clock();
+ renderer=new THREE.WebGLRenderer({antialias:true});
+ renderer.setSize(innerWidth,innerHeight);
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+ renderer.shadowMap.enabled=true;
+ document.getElementById("game").appendChild(renderer.domElement);
 
-function movePlayer(dt){
- const speed=12;
- const moving=Math.abs(inputX)+Math.abs(inputY)>.08;
- const forward=new THREE.Vector3(-Math.sin(player.rotation.y),0,-Math.cos(player.rotation.y));
- const right=new THREE.Vector3(Math.cos(player.rotation.y),0,-Math.sin(player.rotation.y));
- const move=forward.clone().multiplyScalar(-inputY).add(right.multiplyScalar(inputX));
- if(move.length()>1)move.normalize();
- player.position.addScaledVector(move,speed*dt);
- if(moving)player.rotation.y=Math.atan2(-move.x,-move.z);
- vy-=22*dt;
- player.position.y+=vy*dt;
- if(player.position.y<0){player.position.y=0;vy=0;grounded=true}
- limbs.forEach((l,i)=>{l.rotation.x=moving?Math.sin(clock.elapsedTime*10+i*Math.PI)*.6:0});
-}
+ scene.add(new THREE.HemisphereLight(0x78dfff,0x101020,2));
 
-function updateCamera(dt){
- const offset=new THREE.Vector3(0,5,9).applyAxisAngle(new THREE.Vector3(0,1,0),player.rotation.y);
- const target=player.position.clone().add(offset);
- camera.position.lerp(target,1-Math.exp(-5*dt));
- camera.lookAt(player.position.x,player.position.y+1.4,player.position.z);
-}
+ const sun=new THREE.DirectionalLight(0xa6eaff,2);
+ sun.position.set(20,40,15);
+ sun.castShadow=true;
+ scene.add(sun);
 
-function collect(){
- for(let i=cores.length-1;i>=0;i--){
-  if(player.position.distanceTo(cores[i].position)<2){
-   scene.remove(cores[i]);cores.splice(i,1);
-   score+=100;
-   document.getElementById('score').textContent='SCORE '+String(score).padStart(4,'0');
+ const cyan=new THREE.MeshStandardMaterial({
+  color:0x00cfff,emissive:0x003344,metalness:.6,roughness:.3
+ });
+ const pink=new THREE.MeshStandardMaterial({
+  color:0xff147b,emissive:0x79002f
+ });
+ const dark=new THREE.MeshStandardMaterial({
+  color:0x101a2b,metalness:.7,roughness:.3
+ });
+
+ function block(x,y,z,w,h,d,mat){
+  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+  m.position.set(x,y,z);
+  m.castShadow=true;
+  m.receiveShadow=true;
+  scene.add(m);
+  return m;
+ }
+
+ const ground=new THREE.Mesh(
+  new THREE.PlaneGeometry(240,240),
+  new THREE.MeshStandardMaterial({color:0x080e1a,metalness:.4,roughness:.8})
+ );
+ ground.rotation.x=-Math.PI/2;
+ ground.receiveShadow=true;
+ scene.add(ground);
+
+ const grid=new THREE.GridHelper(240,100,0x00bcd4,0x193448);
+ grid.position.y=.02;
+ scene.add(grid);
+
+ // City buildings
+ for(let i=0;i<65;i++){
+  const x=(Math.random()-.5)*170;
+  const z=(Math.random()-.5)*170;
+  const h=8+Math.random()*25;
+  const w=4+Math.random()*8;
+
+  if(Math.abs(x)<15&&Math.abs(z)<15)continue;
+
+  block(x,h/2,z,w,h,w,dark);
+  block(x,h*.75,z,w+.12,.15,w+.12,i%3===0?pink:cyan);
+
+  for(let y=3;y<h-2;y+=4){
+   block(x-w*.25,y,z+w/2+.06,.3,.8,.08,cyan);
+   block(x+w*.25,y,z+w/2+.06,.3,.8,.08,pink);
   }
  }
+
+ // Neon arena pillars
+ for(let i=0;i<12;i++){
+  const a=i*Math.PI/6;
+  const x=Math.cos(a)*23;
+  const z=Math.sin(a)*23;
+  block(x,2,z,3.5,4,3.5,dark);
+  block(x,4.1,z,3.8,.15,3.8,cyan);
+ }
+
+ // Player character
+ player=new THREE.Group();
+ scene.add(player);
+
+ const body=block(0,1.35,0,.9,1.2,.5,dark);
+ body.position.set(0,1.35,0);
+ player.add(body);
+
+ const chest=block(0,1.4,-.28,.6,.23,.06,cyan);
+ player.add(chest);
+
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.34,16,12),dark);
+ head.position.y=2.2;
+ player.add(head);
+
+ const visor=block(0,2.23,-.32,.45,.12,.06,pink);
+ player.add(visor);
+
+ const limbs=[];
+ for(const x of [-.27,.27]){
+  const leg=block(x,.55,0,.28,.9,.3,dark);
+  player.add(leg);
+  limbs.push(leg);
+
+  const arm=block(x*2,1.35,0,.23,.8,.25,cyan);
+  player.add(arm);
+  limbs.push(arm);
+ }
+
+ // Energy crystals
+ cores=[];
+ for(let i=0;i<25;i++){
+  const crystal=new THREE.Mesh(
+   new THREE.IcosahedronGeometry(.55,1),cyan
+  );
+  crystal.position.set((Math.random()-.5)*65,.9,(Math.random()-.5)*65);
+  scene.add(crystal);
+  cores.push(crystal);
+ }
+
+ clock=new THREE.Clock();
+
+ function updatePlayer(dt){
+  const forward=new THREE.Vector3(
+   -Math.sin(player.rotation.y),0,-Math.cos(player.rotation.y)
+  );
+  const right=new THREE.Vector3(
+   Math.cos(player.rotation.y),0,-Math.sin(player.rotation.y)
+  );
+
+  const direction=forward.clone().multiplyScalar(-inputY)
+   .add(right.clone().multiplyScalar(inputX));
+
+  moving=direction.length()>.08;
+
+  if(direction.length()>1)direction.normalize();
+
+  if(moving){
+   player.position.addScaledVector(direction,11*dt);
+   player.rotation.y=Math.atan2(-direction.x,-direction.z);
+  }
+
+  vy-=22*dt;
+  player.position.y+=vy*dt;
+
+  if(player.position.y<0){
+   player.position.y=0;
+   vy=0;
+   grounded=true;
+  }
+
+  limbs.forEach((limb,i)=>{
+   limb.rotation.x=moving?
+    Math.sin(clock.elapsedTime*10+i*Math.PI)*.55:0;
+  });
+ }
+
+ function updateCamera(dt){
+  const offset=new THREE.Vector3(0,4.5,8)
+   .applyAxisAngle(new THREE.Vector3(0,1,0),player.rotation.y);
+
+  const target=player.position.clone().add(offset);
+  camera.position.lerp(target,1-Math.exp(-5*dt));
+  camera.lookAt(player.position.x,player.position.y+1.35,player.position.z);
+ }
+
+ function collect(){
+  for(let i=cores.length-1;i>=0;i--){
+   if(player.position.distanceTo(cores[i].position)<1.8){
+    scene.remove(cores[i]);
+    cores.splice(i,1);
+    score+=100;
+    document.getElementById("score").textContent=
+     "SCORE "+String(score).padStart(4,"0");
+   }
+  }
+ }
+
+ window.updateGame= function(){
+  const dt=Math.min(clock.getDelta(),.04);
+  const t=clock.elapsedTime;
+
+  cores.forEach((c,i)=>{
+   c.rotation.y+=dt*1.6;
+   c.position.y=.9+Math.sin(t*2+i)*.2;
+  });
+
+  updatePlayer(dt);
+  collect();
+  updateCamera(dt);
+  renderer.render(scene,camera);
+ };
 }
 
 function animate(){
+ if(!gameStarted)return;
  requestAnimationFrame(animate);
- const dt=Math.min(clock.getDelta(),.04);
- const t=clock.elapsedTime;
- cores.forEach((c,i)=>{c.rotation.y+=dt*1.5;c.position.y=.9+Math.sin(t*2+i)*.25});
- particles.forEach((p,i)=>{p.position.y+=Math.sin(t+i)*.002});
- if(active){movePlayer(dt);collect();updateCamera(dt)}
- else {camera.position.set(0,9,18);camera.lookAt(0,0,0)}
- renderer.render(scene,camera);
+ window.updateGame();
 }
-animate();
 
-document.getElementById('start').onclick=()=>{
- active=true;
- document.getElementById('center').style.display='none';
- document.getElementById('controls').style.display='flex';
-};
-
-const stick=document.getElementById('stick');
-const knob=document.getElementById('knob');
+// Touch joystick
+const stick=document.getElementById("stick");
+const knob=document.getElementById("knob");
 let pointer=null;
-stick.addEventListener('pointerdown',e=>{pointer=e.pointerId;stick.setPointerCapture(pointer);updateStick(e)});
-stick.addEventListener('pointermove',e=>{if(e.pointerId===pointer)updateStick(e)});
-function updateStick(e){
- const r=stick.getBoundingClientRect();
- let x=e.clientX-r.left-60,y=e.clientY-r.top-60;
- const d=Math.hypot(x,y),max=43;
- if(d>max){x=x/d*max;y=y/d*max}
- knob.style.left=(35+x)+'px';knob.style.top=(35+y)+'px';
- inputX=x/max;inputY=y/max;
-}
+
 function resetStick(){
- pointer=null;inputX=0;inputY=0;
- knob.style.left='35px';knob.style.top='35px';
+ pointer=null;
+ inputX=0;
+ inputY=0;
+ knob.style.left="34px";
+ knob.style.top="34px";
 }
-stick.addEventListener('pointerup',resetStick);
-stick.addEventListener('pointercancel',resetStick);
 
-document.getElementById('jump').onclick=()=>{if(grounded&&active){vy=9;grounded=false}};
-document.getElementById('dash').onclick=()=>{
- if(!active)return;
- player.position.x+=-Math.sin(player.rotation.y)*5;
- player.position.z+=-Math.cos(player.rotation.y)*5;
-};
+function moveStick(e){
+ const r=stick.getBoundingClientRect();
+ let x=e.clientX-r.left-58;
+ let y=e.clientY-r.top-58;
+ const d=Math.hypot(x,y);
+ const max=40;
+ if(d>max){x=x/d*max;y=y/d*max}
+ knob.style.left=(36+x)+"px";
+ knob.style.top=(36+y)+"px";
+ inputX=x/max;
+ inputY=y/max;
+}
 
-addEventListener('resize',()=>{
+stick.addEventListener("pointerdown",e=>{
+ pointer=e.pointerId;
+ stick.setPointerCapture(pointer);
+ moveStick(e);
+});
+stick.addEventListener("pointermove",e=>{
+ if(e.pointerId===pointer)moveStick(e);
+});
+stick.addEventListener("pointerup",resetStick);
+stick.addEventListener("pointercancel",resetStick);
+
+document.getElementById("jump").addEventListener("click",()=>{
+ if(gameStarted&&grounded){
+  vy=9;
+  grounded=false;
+ }
+});
+
+document.getElementById("dash").addEventListener("click",()=>{
+ if(!gameStarted)return;
+ player.position.x+=-Math.sin(player.rotation.y)*4;
+ player.position.z+=-Math.cos(player.rotation.y)*4;
+});
+
+window.addEventListener("resize",()=>{
+ if(!camera||!renderer)return;
  camera.aspect=innerWidth/innerHeight;
  camera.updateProjectionMatrix();
  renderer.setSize(innerWidth,innerHeight);
 });
+
+loadEngine();
 </script>
 </body>
 </html>
