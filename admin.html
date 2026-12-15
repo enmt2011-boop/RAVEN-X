@@ -1,0 +1,135 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAVEN X ADMIN</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#050914;color:#eafaff;font-family:Arial,sans-serif}
+header{padding:20px;background:#09172a;border-bottom:1px solid #00dfff;display:flex;justify-content:space-between}
+.logo{font-size:24px;color:#00eaff;font-weight:900;letter-spacing:3px}
+main{max-width:1000px;margin:auto;padding:20px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.card{background:#0b192c;border:1px solid #16435b;padding:18px;border-radius:12px}
+.number{font-size:27px;color:#00eaff;margin-top:12px}
+input{width:100%;padding:14px;background:#091526;border:1px solid #15516c;border-radius:9px;color:white;margin:20px 0}
+.tablebox{overflow-x:auto;background:#091526;border:1px solid #173b53;border-radius:12px}
+table{width:100%;min-width:600px;border-collapse:collapse}
+td,th{padding:14px;text-align:right;border-bottom:1px solid #183047}
+th{color:#00eaff}
+button{padding:9px 13px;border:1px solid #ff426b;background:#351322;color:#ff829a;border-radius:7px;cursor:pointer}
+.online{color:#00ffad}
+.offline{color:#ff647f}
+.note{font-size:12px;color:#91aabd;line-height:2;margin-top:20px}
+@media(max-width:550px){.stats{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">RAVEN X</div>
+<div style="color:#00ffad">● ADMIN</div>
+</header>
+
+<main>
+<h2>مدیریت کاربران</h2>
+
+<div class="stats">
+<div class="card">آنلاین<div class="number" id="online">0</div></div>
+<div class="card">کل کاربران<div class="number" id="total">0</div></div>
+<div class="card">مسدود شده<div class="number" id="blocked">0</div></div>
+</div>
+
+<input id="search" placeholder="جست‌وجوی کاربر...">
+
+<div class="tablebox">
+<table>
+<thead>
+<tr>
+<th>شناسه</th>
+<th>IP آزمایشی</th>
+<th>زمان ورود</th>
+<th>وضعیت</th>
+<th>عملیات</th>
+</tr>
+</thead>
+<tbody id="users"></tbody>
+</table>
+</div>
+
+<p class="note">
+RAVEN X ADMIN — نسخه نمایشی<br>
+اطلاعات کاربران ساختگی هستند. برای مشاهده IP واقعی و مدیریت واقعی دسترسی، سرور و احراز هویت لازم است.
+</p>
+</main>
+
+<script>
+"use strict";
+
+const users = [
+{id:101,ip:"192.0.2.10",time:"16:10",online:true,blocked:false},
+{id:102,ip:"192.0.2.11",time:"16:14",online:true,blocked:false},
+{id:103,ip:"192.0.2.12",time:"16:20",online:true,blocked:false},
+{id:104,ip:"192.0.2.13",time:"15:45",online:false,blocked:false}
+];
+
+const tbody=document.getElementById("users");
+
+function render(){
+ const query=document.getElementById("search").value.trim().toLowerCase();
+
+ const filtered=users.filter(u=>
+ String(u.id).includes(query)||u.ip.includes(query)
+ );
+
+ tbody.innerHTML="";
+
+ filtered.forEach(u=>{
+  const tr=document.createElement("tr");
+
+  const values=[
+   "#"+u.id,
+   u.ip,
+   u.time,
+   u.blocked?"مسدود":u.online?"آنلاین":"آفلاین"
+  ];
+
+  values.forEach((value,i)=>{
+   const td=document.createElement("td");
+   td.textContent=value;
+   if(i===3)td.className=u.blocked||!u.online?"offline":"online";
+   tr.appendChild(td);
+  });
+
+  const action=document.createElement("td");
+  const button=document.createElement("button");
+  button.textContent=u.blocked?"رفع مسدودی":"مسدودسازی";
+
+  button.addEventListener("click",()=>{
+   u.blocked=!u.blocked;
+   if(u.blocked)u.online=false;
+   render();
+  });
+
+  action.appendChild(button);
+  tr.appendChild(action);
+  tbody.appendChild(tr);
+ });
+
+ document.getElementById("online").textContent=
+ users.filter(u=>u.online&&!u.blocked).length;
+
+ document.getElementById("total").textContent=users.length;
+
+ document.getElementById("blocked").textContent=
+ users.filter(u=>u.blocked).length;
+}
+
+document.getElementById("search").addEventListener("input",render);
+
+render();
+</script>
+</body>
+</html>
