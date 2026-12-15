@@ -1,0 +1,308 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>RAVEN X | Cyber Arena</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#030711;color:#fff;font-family:Arial}
+canvas{display:block;touch-action:none}
+#ui{position:fixed;inset:0;pointer-events:none}
+header{display:flex;justify-content:space-between;padding:15px;align-items:center}
+.logo{font-size:25px;font-weight:900;letter-spacing:5px;color:#42eaff;text-shadow:0 0 18px #00d9ff}
+.stats{background:#071526dc;border:1px solid #168eae;padding:10px 15px;border-radius:10px;font-size:12px}
+#menu{position:fixed;inset:0;background:radial-gradient(circle,#10253b,#030711 75%);display:flex;align-items:center;justify-content:center;text-align:center;z-index:5}
+.card{padding:35px;width:min(420px,90%);border:1px solid #1cb9db;background:#081525ed;border-radius:18px;box-shadow:0 0 45px #00bfff33}
+.card h1{font-size:45px;letter-spacing:8px;color:#40eaff;text-shadow:0 0 20px #00bfff}
+.card p{color:#8baec1;line-height:2;font-size:13px}
+button{pointer-events:auto;border:1px solid #39ddff;background:linear-gradient(120deg,#075b85,#0c9cb7);color:white;padding:15px 25px;border-radius:10px;font-weight:bold}
+#controls{position:fixed;bottom:25px;left:0;right:0;display:flex;justify-content:space-between;align-items:end;padding:0 25px;pointer-events:none}
+#stick{width:125px;height:125px;border-radius:50%;border:2px solid #26dfff88;background:#09203899;position:relative;pointer-events:auto;touch-action:none}
+#knob{position:absolute;width:48px;height:48px;border-radius:50%;background:#32dfff;left:36px;top:36px;box-shadow:0 0 20px #00bfff}
+.actions{display:flex;gap:12px}
+.actions button{width:75px;height:75px;border-radius:50%;padding:5px;background:#102b42dd}
+#dash{border-color:#ff40c9;color:#ff8de1}
+#hint{position:absolute;bottom:165px;left:0;right:0;text-align:center;font-size:11px;color:#9bbdcc}
+#cross{position:absolute;top:50%;left:50%;width:7px;height:7px;border:1px solid #55efff;border-radius:50%;transform:translate(-50%,-50%);opacity:.65}
+</style>
+</head>
+<body>
+<div id="menu">
+ <div class="card">
+  <div style="letter-spacing:5px;color:#40dfff">PROJECT RAVEN</div>
+  <h1>RAVEN X</h1>
+  <p>CYBER ARENA<br>THIRD PERSON EXPERIENCE<br>ENTER THE FUTURE</p>
+  <button id="start">ENTER ARENA</button>
+ </div>
+</div>
+
+<div id="ui">
+ <header>
+  <div><div class="logo">RAVEN X</div><small style="color:#75a9c1">CYBER ARENA</small></div>
+  <div class="stats">ENERGY <span id="energy">100</span>%</div>
+  <div class="stats">SCORE <span id="score">000</span></div>
+ </header>
+ <div id="cross"></div>
+ <div id="hint">MOVE • EXPLORE • COLLECT ENERGY</div>
+ <div id="controls">
+  <div id="stick"><div id="knob"></div></div>
+  <div class="actions">
+   <button id="jump">JUMP</button>
+   <button id="dash">DASH</button>
+  </div>
+ </div>
+</div>
+
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x030916);
+scene.fog=new THREE.FogExp2(0x030916,.009);
+
+const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,1200);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.3;
+document.body.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0x8bcfff,0x101020,2));
+
+const mainLight=new THREE.DirectionalLight(0x85eaff,2.4);
+mainLight.position.set(-20,50,20);
+mainLight.castShadow=true;
+scene.add(mainLight);
+
+const cyan=new THREE.MeshStandardMaterial({
+ color:0x05a9c9,metalness:.8,roughness:.22,
+ emissive:0x006a90,emissiveIntensity:1.2
+});
+const dark=new THREE.MeshStandardMaterial({
+ color:0x101a2b,metalness:.85,roughness:.35
+});
+const purple=new THREE.MeshStandardMaterial({
+ color:0x5e176d,metalness:.6,roughness:.3,
+ emissive:0x9c00c9,emissiveIntensity:1
+});
+const floorMat=new THREE.MeshStandardMaterial({
+ color:0x091323,metalness:.7,roughness:.38
+});
+
+function box(x,y,z,sx,sy,sz,mat){
+ const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat);
+ m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;
+ scene.add(m);return m;
+}
+
+// Arena
+box(0,-.7,0,180,1.2,180,floorMat);
+
+const grid=new THREE.GridHelper(180,90,0x087eae,0x13314b);
+grid.position.y=-.08;scene.add(grid);
+
+for(let i=-80;i<=80;i+=20){
+ box(i,0,-80,1,1,1,cyan);
+ box(i,0,80,1,1,1,purple);
+ box(-80,0,i,1,1,1,purple);
+ box(80,0,i,1,1,1,cyan);
+}
+
+// Buildings
+for(let i=0;i<42;i++){
+ const x=(Math.random()-.5)*155;
+ const z=(Math.random()-.5)*155;
+ if(Math.abs(x)<20&&Math.abs(z)<20)continue;
+ const h=7+Math.random()*27;
+ const w=4+Math.random()*8;
+ box(x,h/2-0.1,z,w,h,w,dark);
+ for(let y=3;y<h;y+=5){
+  const stripe=box(x,y,z-w/2-.04,w*.7,.22,.15,i%2?cyan:purple);
+  stripe.castShadow=false;
+ }
+}
+
+// Neon towers
+for(let i=0;i<12;i++){
+ const a=i*Math.PI/6;
+ const x=Math.cos(a)*53,z=Math.sin(a)*53;
+ const tower=box(x,12,z,3,24,3,dark);
+ box(x,24.3,z,3.3,.5,3.3,i%2?cyan:purple);
+}
+
+// Player
+const player=new THREE.Group();
+scene.add(player);
+
+const torso= new THREE.Mesh(new THREE.BoxGeometry(1.05,1.5,.55),dark);
+torso.position.y=2.15;torso.castShadow=true;player.add(torso);
+
+const chest=new THREE.Mesh(new THREE.BoxGeometry(.8,.35,.12),cyan);
+chest.position.set(0,2.3,-.31);player.add(chest);
+
+const head=new THREE.Mesh(new THREE.SphereGeometry(.42,20,16),dark);
+head.position.y=3.25;player.add(head);
+
+const visor=new THREE.Mesh(new THREE.BoxGeometry(.55,.14,.12),cyan);
+visor.position.set(0,3.3,-.38);player.add(visor);
+
+const shoulderMat=cyan;
+for(const side of [-1,1]){
+ const arm=new THREE.Mesh(new THREE.BoxGeometry(.3,1,.35),shoulderMat);
+ arm.position.set(side*.75,2.15,0);player.add(arm);
+ const leg=new THREE.Mesh(new THREE.BoxGeometry(.4,1.1,.48),dark);
+ leg.position.set(side*.3,.65,0);player.add(leg);
+ const boot=new THREE.Mesh(new THREE.BoxGeometry(.46,.22,.65),cyan);
+ boot.position.set(side*.3,.12,-.1);player.add(boot);
+}
+
+player.position.set(0,0,0);
+
+// Other arena energy objects
+const orbs=[];
+const orbGeo=new THREE.IcosahedronGeometry(.8,2);
+const orbMat=new THREE.MeshStandardMaterial({
+ color:0x6fffff,emissive:0x00bfff,
+ emissiveIntensity:2,metalness:.4,roughness:.15
+});
+for(let i=0;i<14;i++){
+ const o=new THREE.Mesh(orbGeo,orbMat);
+ o.position.set((Math.random()-.5)*100,1.8,(Math.random()-.5)*100);
+ scene.add(o);orbs.push(o);
+}
+
+// Ambient particles
+const particleGeo=new THREE.BufferGeometry();
+const particleCount=450;
+const positions=new Float32Array(particleCount*3);
+for(let i=0;i<particleCount;i++){
+ positions[i*3]=(Math.random()-.5)*170;
+ positions[i*3+1]=Math.random()*35;
+ positions[i*3+2]=(Math.random()-.5)*170;
+}
+particleGeo.setAttribute('position',new THREE.BufferAttribute(positions,3));
+const particleMat=new THREE.PointsMaterial({color:0x4bdfff,size:.12,transparent:true,opacity:.8});
+scene.add(new THREE.Points(particleGeo,particleMat));
+
+// Controls
+let moveX=0,moveY=0,energy=100,score=0;
+let verticalVelocity=0,onGround=true;
+let dashTime=0;
+let cameraYaw=0;
+const stick=document.getElementById('stick');
+const knob=document.getElementById('knob');
+let pointer=null;
+
+function stickMove(e){
+ const r=stick.getBoundingClientRect();
+ let x=e.clientX-r.left-r.width/2;
+ let y=e.clientY-r.top-r.height/2;
+ const d=Math.hypot(x,y),max=39;
+ if(d>max){x=x/d*max;y=y/d*max}
+ knob.style.transform=`translate(${x}px,${y}px)`;
+ moveX=x/max;moveY=y/max;
+}
+stick.addEventListener('pointerdown',e=>{
+ pointer=e.pointerId;stick.setPointerCapture(pointer);stickMove(e);
+});
+stick.addEventListener('pointermove',e=>{
+ if(pointer===e.pointerId)stickMove(e);
+});
+function stopStick(){
+ pointer=null;moveX=0;moveY=0;knob.style.transform='translate(0,0)';
+}
+stick.addEventListener('pointerup',stopStick);
+stick.addEventListener('pointercancel',stopStick);
+
+// Jump
+document.getElementById('jump').onclick=()=>{
+ if(onGround){verticalVelocity=9;onGround=false}
+};
+
+// Dash
+document.getElementById('dash').onclick=()=>{
+ if(energy<25)return;
+ energy-=25;dashTime=.22;
+ setTimeout(()=>energy=Math.min(100,energy+25),1800);
+};
+
+// Camera
+camera.position.set(0,5,9);
+let cameraLook=new THREE.Vector3(0,2,0);
+
+const clock=new THREE.Clock();
+let running=false;
+function animate(){
+ requestAnimationFrame(animate);
+ const dt=Math.min(clock.getDelta(),.035);
+ const time=clock.elapsedTime;
+
+ if(running){
+  const forward=new THREE.Vector3(0,0,-1);
+  const right=new THREE.Vector3(1,0,0);
+  const direction=forward.multiplyScalar(-moveY).add(right.multiplyScalar(moveX));
+  if(direction.length()>1)direction.normalize();
+
+  const speed=dashTime>0?24:9;
+  player.position.addScaledVector(direction,speed*dt);
+  if(direction.length()>.05){
+   player.rotation.y=Math.atan2(direction.x,direction.z);
+  }
+  if(dashTime>0)dashTime-=dt;
+
+  verticalVelocity-=22*dt;
+  player.position.y+=verticalVelocity*dt;
+  if(player.position.y<=0){
+   player.position.y=0;verticalVelocity=0;onGround=true;
+  }
+
+  player.position.x=THREE.MathUtils.clamp(player.position.x,-75,75);
+  player.position.z=THREE.MathUtils.clamp(player.position.z,-75,75);
+
+  // Follow camera
+  const desired=new THREE.Vector3(
+   player.position.x+Math.sin(cameraYaw)*10,
+   player.position.y+5,
+   player.position.z+Math.cos(cameraYaw)*10
+  );
+  camera.position.lerp(desired,1-Math.exp(-5*dt));
+  cameraLook.set(player.position.x,player.position.y+2,player.position.z);
+  camera.lookAt(cameraLook);
+
+  // Collect energy
+  for(const o of orbs){
+   o.rotation.y+=dt*1.5;
+   o.position.y=1.8+Math.sin(time*2+o.position.x)*.35;
+   if(o.visible&&o.position.distanceTo(player.position)<2.1){
+    o.visible=false;score++;energy=Math.min(100,energy+8);
+    document.getElementById('score').textContent=String(score).padStart(3,'0');
+    setTimeout(()=>{
+     o.position.set((Math.random()-.5)*100,1.8,(Math.random()-.5)*100);
+     o.visible=true;
+    },3000);
+   }
+  }
+
+  document.getElementById('energy').textContent=Math.round(energy);
+ }
+ renderer.render(scene,camera);
+}
+animate();
+
+document.getElementById('start').onclick=()=>{
+ running=true;
+ document.getElementById('menu').style.display='none';
+};
+addEventListener('resize',()=>{
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+});
+</script>
+</body>
+</html>
