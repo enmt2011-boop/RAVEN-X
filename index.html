@@ -1,0 +1,358 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>RAVEN X | Cyber Arena</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#050914;color:#eafaff;font-family:Arial,sans-serif;touch-action:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#hud{position:fixed;inset:0;pointer-events:none}
+.top{display:flex;justify-content:space-between;align-items:center;padding:13px;gap:8px}
+.logo{font-size:23px;font-weight:900;letter-spacing:3px;color:#43eaff;text-shadow:0 0 15px #00bfff}
+.box{background:#071526dc;border:1px solid #1b9fbd;border-radius:12px;padding:9px 13px;box-shadow:0 0 15px #00bfff22}
+.small{font-size:11px;color:#9bbbc9;margin-bottom:5px}
+.score{font-size:21px;font-weight:bold}
+#status{color:#ffd36c;font-size:11px}
+#centerMessage{position:absolute;top:43%;width:100%;text-align:center;text-shadow:0 0 20px #00d9ff}
+#centerMessage h1{font-size:38px;letter-spacing:5px;color:#55eaff;margin:0}
+#centerMessage p{font-size:13px;color:#b9dbe8}
+.controls{position:absolute;bottom:20px;left:0;right:0;display:flex;justify-content:space-between;align-items:end;padding:0 20px}
+#stick{width:125px;height:125px;border-radius:50%;border:2px solid #36dfff88;background:#071a2ccc;position:relative;pointer-events:auto;touch-action:none;box-shadow:0 0 25px #00cfff33}
+#knob{position:absolute;width:48px;height:48px;left:36px;top:36px;border-radius:50%;background:linear-gradient(135deg,#62f5ff,#087cae);box-shadow:0 0 20px #00cfff}
+.actions{display:flex;gap:12px;align-items:end;pointer-events:auto}
+.action{width:78px;height:78px;border-radius:50%;border:2px solid #3ceaff;background:#09233be8;color:white;font-weight:bold;box-shadow:0 0 18px #00bfff55;touch-action:manipulation}
+.action:active{background:#126b91}
+#boost{border-color:#ff4dd2;box-shadow:0 0 20px #ff39c955}
+#menu{position:fixed;inset:0;background:#030916eF;display:flex;align-items:center;justify-content:center;padding:20px;z-index:5}
+.card{width:min(420px,100%);background:linear-gradient(145deg,#10263b,#080e1d);border:1px solid #28c9ed;border-radius:20px;padding:25px;text-align:center;box-shadow:0 0 45px #00bfff30}
+.card h1{font-size:35px;letter-spacing:5px;color:#55eaff;margin:8px}
+.card p{color:#a7c7d7;font-size:13px;line-height:1.8}
+.primary{border:0;border-radius:10px;padding:14px 25px;background:linear-gradient(90deg,#087eaa,#16c6db);color:white;font-weight:bold;font-size:15px;width:100%;margin-top:10px}
+.secondary{background:#182b41;color:#d9faff;border:1px solid #31718b}
+#onlineInfo{font-size:11px;color:#ffcf74;margin-top:12px}
+#toast{position:fixed;bottom:160px;left:50%;transform:translateX(-50%);background:#10263b;border:1px solid #27c9ed;padding:10px 15px;border-radius:10px;display:none;font-size:12px;z-index:4}
+@media(min-width:800px){.controls{padding:0 55px;bottom:30px}}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="hud">
+ <div class="top">
+  <div class="box"><div class="logo">RAVEN X</div><div class="small">CYBER ARENA</div></div>
+  <div class="box"><div class="small">YOUR SCORE</div><div class="score" id="score1">00</div></div>
+  <div class="box"><div class="small">RIVAL SCORE</div><div class="score" id="score2">00</div></div>
+  <div class="box"><div class="small">CONNECTION</div><div id="status">OFFLINE</div></div>
+ </div>
+ <div id="centerMessage">
+  <h1>RAVEN X</h1>
+  <p>ENTER THE CYBER ARENA</p>
+ </div>
+ <div class="controls">
+  <div id="stick"><div id="knob"></div></div>
+  <div class="actions">
+   <button class="action" id="pulse">ENERGY<br>ORB</button>
+   <button class="action" id="boost">DASH</button>
+  </div>
+ </div>
+</div>
+
+<div id="toast"></div>
+
+<div id="menu">
+ <div class="card">
+  <div style="color:#42eaff;font-size:12px;letter-spacing:4px">PROJECT RAVEN</div>
+  <h1>RAVEN X</h1>
+  <p>به میدان رقابت سایبرپانک خوش آمدی.<br>گوی انرژی را جمع کن، امتیاز بگیر و از رقیب پیشی بگیر.</p>
+  <button class="primary" id="start">START GAME</button>
+  <button class="primary secondary" id="practice">TRAINING MODE</button>
+  <div id="onlineInfo">ONLINE SERVER: NOT CONNECTED</div>
+ </div>
+</div>
+
+<script>
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+let W=0,H=0,D=1;
+function resize(){
+ D=Math.min(devicePixelRatio||1,2);
+ W=innerWidth;H=innerHeight;
+ canvas.width=W*D;canvas.height=H*D;
+ ctx.setTransform(D,0,0,D,0,0);
+}
+addEventListener("resize",resize);resize();
+
+const player={x:0,y:0,vx:0,vy:0,energy:100};
+const rival={x:0,y:0};
+let orb={x:0,y:0};
+let score=0,rivalScore=0;
+let running=false,mode="practice";
+let joy={x:0,y:0};
+let last=0,toastTimer=0;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const arena={w:900,h:600};
+let particles=[];
+
+function reset(){
+ player.x=-180;player.y=0;player.vx=0;player.vy=0;player.energy=100;
+ rival.x=180;rival.y=0;
+ orb.x=0;orb.y=0;
+ score=0;rivalScore=0;
+ particles=[];
+ updateScores();
+}
+function updateScores(){
+ document.getElementById("score1").textContent=String(score).padStart(2,"0");
+ document.getElementById("score2").textContent=String(rivalScore).padStart(2,"0");
+}
+function notify(t){
+ const el=document.getElementById("toast");
+ el.textContent=t;el.style.display="block";
+ clearTimeout(toastTimer);
+ toastTimer=setTimeout(()=>el.style.display="none",1800);
+}
+
+// دوربین سوم‌شخص با زاویه پشت بازیکن
+function project(x,y,z=0){
+ const scale=clamp(0.85-z/1800,0.25,1.1);
+ return {
+  x:W/2+(x-player.x)*scale,
+  y:H*.48+(y-player.y)*scale+z*.35,
+  s:scale
+ };
+}
+function line(x1,y1,x2,y2,color,width=1){
+ ctx.strokeStyle=color;ctx.lineWidth=width;
+ ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+}
+function drawFloor(){
+ const horizon=H*.25;
+ const grad=ctx.createLinearGradient(0,horizon,0,H);
+ grad.addColorStop(0,"#0a1c30");
+ grad.addColorStop(1,"#050b18");
+ ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+
+ // کف پرسپکتیو
+ ctx.save();
+ ctx.beginPath();ctx.moveTo(W*.1,horizon);ctx.lineTo(W*.9,horizon);
+ ctx.lineTo(W*1.5,H);ctx.lineTo(-W*.5,H);ctx.closePath();
+ ctx.clip();
+ for(let i=0;i<18;i++){
+  let t=i/18;
+  let y=horizon+(H-horizon)*t*t;
+  line(0,y,W,y,"#12354b",1);
+ }
+ for(let i=-12;i<=12;i++){
+  line(W/2+i*W*.08,horizon,W/2+i*W*.3,H,"#12354b",1);
+ }
+ ctx.restore();
+
+ // نوارهای نورانی میدان
+ ctx.save();
+ ctx.shadowBlur=15;ctx.shadowColor="#00cfff";
+ ctx.strokeStyle="#087eaa";ctx.lineWidth=3;
+ ctx.strokeRect(W*.08,H*.32,W*.84,H*.58);
+ ctx.shadowBlur=0;
+ ctx.strokeStyle="#173f5a";ctx.lineWidth=1;
+ ctx.strokeRect(W*.11,H*.35,W*.78,H*.52);
+ ctx.restore();
+
+ // ستون های نور
+ for(let i=0;i<8;i++){
+  const x=W*(.1+i*.115);
+  let y=horizon+Math.sin(i*2)*8;
+  let g=ctx.createLinearGradient(x,y,x,y+H*.2);
+  g.addColorStop(0,"#14dfff66");g.addColorStop(1,"transparent");
+  ctx.fillStyle=g;ctx.fillRect(x-2,y,4,H*.2);
+ }
+}
+function drawAvatar(x,y,color,isPlayer){
+ const p=project(x,y,0);
+ const s=p.s;
+ ctx.save();ctx.translate(p.x,p.y);
+ // سایه
+ ctx.fillStyle="#0009";ctx.beginPath();
+ ctx.ellipse(0,12*s,23*s,9*s,0,0,Math.PI*2);ctx.fill();
+ // پاها
+ ctx.fillStyle="#101c31";
+ ctx.fillRect(-13*s,0,10*s,23*s);
+ ctx.fillRect(4*s,0,10*s,23*s);
+ // بدن
+ ctx.shadowColor=color;ctx.shadowBlur=20;
+ const g=ctx.createLinearGradient(-18*s,-35*s,18*s,5*s);
+ g.addColorStop(0,color);g.addColorStop(1,"#14243a");
+ ctx.fillStyle=g;
+ ctx.beginPath();
+ ctx.moveTo(-17*s,-36*s);ctx.lineTo(17*s,-36*s);
+ ctx.lineTo(14*s,4*s);ctx.lineTo(-14*s,4*s);ctx.closePath();ctx.fill();
+ // کلاه
+ ctx.fillStyle="#101a2b";
+ ctx.beginPath();ctx.arc(0,-43*s,13*s,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle=color;
+ ctx.fillRect(-9*s,-45*s,18*s,4*s);
+ ctx.shadowBlur=0;
+ // هسته انرژی روی سینه
+ ctx.fillStyle="#dfffff";ctx.shadowColor=color;ctx.shadowBlur=12;
+ ctx.beginPath();ctx.arc(0,-20*s,4*s,0,Math.PI*2);ctx.fill();
+ ctx.restore();
+}
+function drawOrb(){
+ const p=project(orb.x,orb.y,8);
+ ctx.save();ctx.translate(p.x,p.y);
+ ctx.shadowColor="#fff";ctx.shadowBlur=25;
+ const g=ctx.createRadialGradient(0,0,1,0,0,15*p.s);
+ g.addColorStop(0,"#fff");g.addColorStop(.3,"#68faff");
+ g.addColorStop(1,"#087bff00");
+ ctx.fillStyle=g;ctx.beginPath();
+ ctx.arc(0,0,17*p.s,0,Math.PI*2);ctx.fill();
+ ctx.restore();
+}
+function drawParticles(){
+ particles.forEach(a=>{
+  const p=project(a.x,a.y,a.z);
+  ctx.globalAlpha=clamp(a.life,0,1);
+  ctx.fillStyle=a.color;
+  ctx.shadowColor=a.color;ctx.shadowBlur=12;
+  ctx.beginPath();ctx.arc(p.x,p.y,a.size*p.s,0,Math.PI*2);ctx.fill();
+ });
+ ctx.globalAlpha=1;ctx.shadowBlur=0;
+}
+function burst(x,y,color){
+ for(let i=0;i<18;i++){
+  let a=Math.random()*Math.PI*2;
+  particles.push({x,y,z:Math.random()*25,vx:Math.cos(a)*2,vy:Math.sin(a)*2,life:1,size:2+Math.random()*4,color});
+ }
+}
+function draw(){
+ drawFloor();
+ // اجسام دوردست
+ for(let i=0;i<7;i++){
+  let x=(i-3)*190;
+  const p=project(x, -220, 100);
+  ctx.fillStyle="#0a2035";
+  ctx.fillRect(p.x-28*p.s,p.y-80*p.s,56*p.s,80*p.s);
+  ctx.strokeStyle="#087eaa";ctx.strokeRect(p.x-28*p.s,p.y-80*p.s,56*p.s,80*p.s);
+ }
+ drawOrb();
+ drawAvatar(rival.x,rival.y,"#ff4cbd",false);
+ drawAvatar(player.x,player.y,"#34eaff",true);
+ drawParticles();
+
+ // نشانگر بازیکن
+ const pp=project(player.x,player.y);
+ ctx.fillStyle="#75f7ff";ctx.font="bold 11px Arial";
+ ctx.textAlign="center";ctx.fillText("YOU",pp.x,pp.y+35);
+}
+function update(dt){
+ if(!running)return;
+ const speed=170*dt;
+ player.vx+=(joy.x-player.vx)*Math.min(1,dt*10);
+ player.vy+=(joy.y-player.vy)*Math.min(1,dt*10);
+ player.x+=player.vx*speed;
+ player.y+=player.vy*speed;
+ player.x=clamp(player.x,-360,360);
+ player.y=clamp(player.y,-210,210);
+
+ // رقیب تمرینی
+ if(mode==="practice"){
+  let dx=orb.x-rival.x,dy=orb.y-rival.y;
+  let d=Math.hypot(dx,dy)||1;
+  rival.x+=dx/d*75*dt;
+  rival.y+=dy/d*75*dt;
+  if(d<27){
+   rivalScore++;
+   orb.x=(Math.random()-.5)*500;
+   orb.y=(Math.random()-.5)*300;
+   updateScores();
+  }
+ }
+
+ // برخورد با گوی انرژی
+ if(Math.hypot(player.x-orb.x,player.y-orb.y)<32){
+  score++;
+  burst(orb.x,orb.y,"#55efff");
+  orb.x=(Math.random()-.5)*520;
+  orb.y=(Math.random()-.5)*320;
+  updateScores();
+  notify("ENERGY COLLECTED +1");
+ }
+
+ particles.forEach(a=>{
+  a.x+=a.vx;a.y+=a.vy;a.z+=a.vy;
+  a.life-=dt*1.4;
+ });
+ particles=particles.filter(a=>a.life>0);
+}
+function loop(t){
+ let dt=Math.min((t-last)/1000,.04)||0;
+ last=t;update(dt);draw();
+ requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+// جوی استیک لمسی
+const stick=document.getElementById("stick");
+const knob=document.getElementById("knob");
+let pointer=null;
+function setJoy(e){
+ const r=stick.getBoundingClientRect();
+ let x=e.clientX-(r.left+r.width/2);
+ let y=e.clientY-(r.top+r.height/2);
+ const max=38,d=Math.hypot(x,y);
+ if(d>max){x=x/d*max;y=y/d*max}
+ knob.style.transform=`translate(${x}px,${y}px)`;
+ joy.x=x/max;joy.y=y/max;
+}
+stick.addEventListener("pointerdown",e=>{
+ pointer=e.pointerId;stick.setPointerCapture(pointer);setJoy(e);
+});
+stick.addEventListener("pointermove",e=>{
+ if(pointer===e.pointerId)setJoy(e);
+});
+function release(){
+ pointer=null;joy.x=0;joy.y=0;
+ knob.style.transform="translate(0,0)";
+}
+stick.addEventListener("pointerup",release);
+stick.addEventListener("pointercancel",release);
+
+// دکمه انرژی
+document.getElementById("pulse").onclick=()=>{
+ if(!running)return;
+ burst(player.x,player.y,"#45edff");
+ // دفع گوی به سمت جلو
+ orb.x=clamp(orb.x+35,-360,360);
+ notify("ENERGY PULSE");
+};
+
+// حرکت سریع
+document.getElementById("boost").onclick=()=>{
+ if(!running)return;
+ if(player.energy<25){notify("ENERGY LOW");return}
+ player.energy-=25;
+ player.x=clamp(player.x+joy.x*100,-360,360);
+ player.y=clamp(player.y+joy.y*100,-210,210);
+ burst(player.x,player.y,"#ff4cdb");
+ notify("CYBER DASH");
+ setTimeout(()=>player.energy=Math.min(100,player.energy+25),1800);
+};
+
+// شروع
+function startGame(m){
+ mode=m;reset();running=true;
+ document.getElementById("menu").style.display="none";
+ document.getElementById("centerMessage").style.display="none";
+ document.getElementById("status").textContent=
+  m==="online"?"WAITING SERVER":"TRAINING";
+ if(m==="online"){
+  notify("برای آنلاین واقعی باید سرور وصل شود.");
+ }else notify("TRAINING STARTED");
+}
+document.getElementById("start").onclick=()=>startGame("online");
+document.getElementById("practice").onclick=()=>startGame("practice");
+</script>
+</body>
+</html>
